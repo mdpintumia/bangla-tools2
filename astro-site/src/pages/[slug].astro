@@ -1,0 +1,55 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Converter from '../components/Converter.astro';
+import units from '../data/units.json';
+
+export function getStaticPaths() {
+  const values = [1, 2, 3, 4, 5, 10, 15, 20, 25, 50, 100];
+  const keys = Object.keys(units);
+  const paths = [];
+  for (const from of keys)
+    for (const to of keys)
+      if (from !== to)
+        for (const v of values)
+          paths.push({ params: { slug: `${v}-${from}-koto-${to}` }, props: { from, to, v } });
+  return paths;
+}
+
+const { from, to, v } = Astro.props;
+const fmt = (n) => n.toLocaleString('bn-BD', { maximumFractionDigits: 4 });
+const conv = (x) => (x * units[from].sqft) / units[to].sqft;
+const result = conv(v);
+const table = Array.from({ length: 20 }, (_, i) => i + 1);
+const others = Object.keys(units).filter((k) => k !== from && k !== to).slice(0, 4);
+---
+<Layout
+  title={`${fmt(v)} ${units[from].name} সমান কত ${units[to].name}?`}
+  description={`${fmt(v)} ${units[from].name} = ${fmt(result)} ${units[to].name}। রূপান্তর সারণি ও ক্যালকুলেটরসহ।`}
+>
+  <h1>{fmt(v)} {units[from].name} সমান কত {units[to].name}?</h1>
+  <p class="result">{fmt(v)} {units[from].name} = {fmt(result)} {units[to].name}</p>
+  <p>
+    হিসাব: ১ {units[from].name} = {fmt(units[from].sqft)} বর্গফুট এবং ১ {units[to].name} = {fmt(units[to].sqft)} বর্গফুট।
+    তাই {fmt(v)} × {fmt(units[from].sqft)} ÷ {fmt(units[to].sqft)} = {fmt(result)} {units[to].name}।
+  </p>
+
+  <h2>নিজের মান দিয়ে হিসাব করুন</h2>
+  <Converter from={from} to={to} value={v} />
+
+  <h2>{units[from].name} থেকে {units[to].name} রূপান্তর সারণি</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>{units[from].name}</th><th>{units[to].name}</th></tr></thead>
+      <tbody>
+        {table.map((x) => <tr><td>{fmt(x)}</td><td>{fmt(conv(x))}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <p><strong>দ্রষ্টব্য:</strong> কাঠা ও বিঘার মান এলাকাভেদে আলাদা হয়। ঢাকায় সাধারণত ১ কাঠা ৭২০ বর্গফুট ধরা হয়। দলিলের হিসাবের জন্য নিজের এলাকার মান যাচাই করুন।</p>
+
+  <h2>আরও রূপান্তর</h2>
+  <ul>
+    {others.map((k) => <li><a href={`/${v}-${from}-koto-${k}/`}>{fmt(v)} {units[from].name} সমান কত {units[k].name}?</a></li>)}
+  </ul>
+</Layout>

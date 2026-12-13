@@ -1,0 +1,43 @@
+---
+import units from '../data/units.json';
+const { from = 'shotok', to = 'katha', value = 1 } = Astro.props;
+---
+<div class="card" id="calc" data-units={JSON.stringify(units)}>
+  <div class="row">
+    <input type="number" id="val" value={value} min="0" step="any" />
+    <select id="from">
+      {Object.entries(units).map(([k, u]) => <option value={k} selected={k === from}>{u.name}</option>)}
+    </select>
+    <span>=</span>
+    <select id="to">
+      {Object.entries(units).map(([k, u]) => <option value={k} selected={k === to}>{u.name}</option>)}
+    </select>
+  </div>
+  <details>
+    <summary>এলাকাভেদে কাঠা ও বিঘার মান বদলান</summary>
+    <div class="row">
+      <label>১ কাঠা = <input type="number" id="kathaSqft" value="720" /> বর্গফুট</label>
+      <label>১ বিঘা = <input type="number" id="bighaSqft" value="14400" /> বর্গফুট</label>
+    </div>
+  </details>
+  <p class="result" id="out"></p>
+</div>
+
+<script>
+  const root = document.getElementById('calc');
+  const units = JSON.parse(root.dataset.units);
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => n.toLocaleString('bn-BD', { maximumFractionDigits: 4 });
+
+  function calc() {
+    const sqft = Object.fromEntries(Object.entries(units).map(([k, u]) => [k, u.sqft]));
+    sqft.katha = Number($('kathaSqft').value) || 720;
+    sqft.bigha = Number($('bighaSqft').value) || 14400;
+    const v = Number($('val').value) || 0;
+    const f = $('from').value, t = $('to').value;
+    const r = (v * sqft[f]) / sqft[t];
+    $('out').textContent = `${fmt(v)} ${units[f].name} = ${fmt(r)} ${units[t].name}`;
+  }
+  root.addEventListener('input', calc);
+  calc();
+</script>

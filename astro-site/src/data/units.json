@@ -1,0 +1,8 @@
+{
+  "borgofut": { "name": "বর্গফুট", "sqft": 1 },
+  "borgomitar": { "name": "বর্গমিটার", "sqft": 10.7639 },
+  "shotok": { "name": "শতক", "sqft": 435.6 },
+  "katha": { "name": "কাঠা", "sqft": 720 },
+  "bigha": { "name": "বিঘা", "sqft": 14400 },
+  "acre": { "name": "একর", "sqft": 43560 }
+}
