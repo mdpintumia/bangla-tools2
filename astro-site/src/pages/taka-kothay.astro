@@ -1,0 +1,139 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="টাকার অংক কথায় লিখুন: বাংলা ও ইংরেজি | বাংলা টুলস" description="যেকোনো টাকার অংক বাংলা ও ইংরেজি কথায় রূপান্তর করুন। চেক, ভাউচার ও দলিলে লেখার জন্য। লক্ষ, কোটি ও পয়সাসহ।">
+  <h1>টাকার অংক কথায়</h1>
+  <p>টাকার অংক লিখুন, বাংলা ও ইংরেজিতে কথায় লেখা দেখুন। চেক, ভাউচার ও চুক্তিপত্রে কাজে লাগবে।</p>
+
+  <div class="card" id="words">
+    <label>টাকার অংক (পয়সাসহ লিখতে পারেন)
+      <input type="text" id="amt" inputmode="decimal" placeholder="যেমন ১২৫০০০.৫০ বা 125000.50" />
+    </label>
+    <p id="err" class="hint">অংক লিখুন, যেমন ১২৫০০০ বা 125000.50</p>
+
+    <div id="out" class="result-box" style="display:none">
+      <p class="lbl">বাংলায়</p>
+      <p id="bn" class="line"></p>
+      <button type="button" data-t="bn">কপি করুন</button>
+      <p class="lbl">ইংরেজিতে</p>
+      <p id="en" class="line"></p>
+      <button type="button" data-t="en">Copy</button>
+    </div>
+  </div>
+
+  <h2>কীভাবে কাজ করে</h2>
+  <p>বাংলাদেশের প্রচলিত গণনা পদ্ধতি (শত, হাজার, লক্ষ, কোটি) ব্যবহার করা হয়েছে। যেমন ১,২৫,০০০ টাকা হলো এক লক্ষ পঁচিশ হাজার টাকা। পয়সা থাকলে "টাকা ও ... পয়সা" আকারে আসে।</p>
+  <p><strong>দ্রষ্টব্য:</strong> বাংলা সংখ্যার বানানে সামান্য ভিন্নতা থাকতে পারে (যেমন লক্ষ বা লাখ)। চেক বা আইনি দলিলে ব্যবহারের আগে একবার মিলিয়ে নিন।</p>
+</Layout>
+
+<style is:global>
+  #words label { display: flex; flex-direction: column; gap: 4px; font-size: .95rem; }
+  #words .hint { font-size: .9rem; color: #5a6560; margin: 8px 0 0; }
+  .result-box { margin-top: 16px; padding: 16px; border-radius: 10px; background: #eef7f2; }
+  .result-box .lbl { margin: 0; font-size: .85rem; color: #5a6560; }
+  .result-box .line { margin: 2px 0 8px; font-size: 1.25rem; font-weight: 700; color: #0b6e4f; word-break: break-word; }
+  .result-box button { font: inherit; padding: 6px 14px; border: 1px solid #0b6e4f; background: #fff; color: #0b6e4f; border-radius: 8px; cursor: pointer; margin-bottom: 14px; }
+</style>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  const BN = ['শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','ঊনিশ','বিশ','একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আটাশ','ঊনত্রিশ','ত্রিশ','একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','ঊনচল্লিশ','চল্লিশ','একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','ঊনপঞ্চাশ','পঞ্চাশ','একান্ন','বাহান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','ঊনষাট','ষাট','একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','ঊনসত্তর','সত্তর','একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','ঊনআশি','আশি','একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','অষ্টাশি','ঊননব্বই','নব্বই','একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'];
+
+  const ONES = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const TENS = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+
+  function split(n) {
+    const lakh = Math.floor(n / 100000); n %= 100000;
+    const th = Math.floor(n / 1000); n %= 1000;
+    const h = Math.floor(n / 100);
+    return { lakh, th, h, r: n % 100 };
+  }
+
+  function bnBelowCrore(n) {
+    const s = split(n), p = [];
+    if (s.lakh) p.push(BN[s.lakh] + ' লক্ষ');
+    if (s.th) p.push(BN[s.th] + ' হাজার');
+    if (s.h) p.push(BN[s.h] + ' শত');
+    if (s.r) p.push(BN[s.r]);
+    return p.join(' ');
+  }
+  function bnWords(n) {
+    const koti = Math.floor(n / 10000000), rest = n % 10000000;
+    const p = [];
+    if (koti) p.push(bnBelowCrore(koti) + ' কোটি');
+    if (rest) p.push(bnBelowCrore(rest));
+    return p.join(' ');
+  }
+
+  function en100(n) {
+    return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? ' ' + ONES[n % 10] : '');
+  }
+  function enBelowCrore(n) {
+    const s = split(n), p = [];
+    if (s.lakh) p.push(en100(s.lakh) + ' Lakh');
+    if (s.th) p.push(en100(s.th) + ' Thousand');
+    if (s.h) p.push(ONES[s.h] + ' Hundred');
+    if (s.r) p.push(en100(s.r));
+    return p.join(' ');
+  }
+  function enWords(n) {
+    const koti = Math.floor(n / 10000000), rest = n % 10000000;
+    const p = [];
+    if (koti) p.push(enBelowCrore(koti) + ' Crore');
+    if (rest) p.push(enBelowCrore(rest));
+    return p.join(' ');
+  }
+
+  function calc() {
+    const s = $('amt').value.trim()
+      .replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d))
+      .replace(/[,\s]/g, '');
+    const box = $('out'), err = $('err');
+
+    if (!s) {
+      box.style.display = 'none';
+      err.textContent = 'অংক লিখুন, যেমন ১২৫০০০ বা 125000.50';
+      return;
+    }
+    if (!/^\d+(\.\d{1,2})?$/.test(s)) {
+      box.style.display = 'none';
+      err.textContent = 'শুধু সংখ্যা লিখুন (পয়সা সর্বোচ্চ ২ ঘর)।';
+      return;
+    }
+    const [ip, fp = ''] = s.split('.');
+    if (ip.replace(/^0+/, '').length > 14) {
+      box.style.display = 'none';
+      err.textContent = 'সর্বোচ্চ ১৪ অঙ্ক পর্যন্ত লিখুন।';
+      return;
+    }
+    const taka = Number(ip);
+    const paisa = Number((fp + '00').slice(0, 2));
+
+    let bn = '', en = '';
+    if (taka > 0) { bn = bnWords(taka) + ' টাকা'; en = enWords(taka) + ' Taka'; }
+    if (paisa > 0) {
+      bn += (bn ? ' ও ' : '') + BN[paisa] + ' পয়সা';
+      en += (en ? ' and ' : '') + en100(paisa) + ' Paisa';
+    }
+    if (!bn) { bn = 'শূন্য টাকা'; en = 'Zero Taka'; }
+    $('bn').textContent = bn + ' মাত্র';
+    $('en').textContent = en + ' Only';
+    err.textContent = '';
+    box.style.display = 'block';
+  }
+
+  $('amt').addEventListener('input', calc);
+  document.querySelectorAll('#out button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const text = $(btn.dataset.t).textContent;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+          const old = btn.textContent;
+          btn.textContent = '✓';
+          setTimeout(() => { btn.textContent = old; }, 1200);
+        });
+      }
+    });
+  });
+</script>
