@@ -1,0 +1,92 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="যাকাত ক্যালকুলেটর: কত টাকা যাকাত দিতে হবে | বাংলা টুলস" description="নগদ টাকা, সোনা, রুপা ও ব্যবসার পণ্যের হিসাব দিয়ে সহজে যাকাতের পরিমাণ বের করুন। নিসাব ও পদ্ধতি বাংলায় ব্যাখ্যাসহ।">
+  <h1>যাকাত ক্যালকুলেটর</h1>
+  <p>আপনার সম্পদের হিসাব দিন, ক্যালকুলেটর যাকাতের পরিমাণ বের করে দেবে। যাকাতের হার ২.৫%।</p>
+
+  <div class="card" id="zk">
+    <h2>১. আজকের বাজারদর</h2>
+    <p class="note">সোনা ও রুপার সর্বশেষ দাম স্থানীয় স্বর্ণকার বা বাজুসের (বাংলাদেশ জুয়েলার্স সমিতি) তথ্য থেকে দেখে বসান।</p>
+    <div class="row">
+      <label>সোনার দাম (প্রতি ভরি, টাকা)<input type="number" id="goldPrice" min="0" step="any" /></label>
+      <label>রুপার দাম (প্রতি ভরি, টাকা)<input type="number" id="silverPrice" min="0" step="any" /></label>
+    </div>
+
+    <h2>২. আপনার সম্পদ</h2>
+    <div class="row">
+      <label>নগদ টাকা ও ব্যাংকে জমা (টাকা)<input type="number" id="cash" min="0" step="any" /></label>
+      <label>ব্যবসার পণ্যের মূল্য (টাকা)<input type="number" id="goods" min="0" step="any" /></label>
+    </div>
+    <div class="row">
+      <label>সোনা (ভরি)<input type="number" id="goldBhori" min="0" step="any" /></label>
+      <label>রুপা (ভরি)<input type="number" id="silverBhori" min="0" step="any" /></label>
+    </div>
+    <div class="row">
+      <label>অন্যের কাছে পাওনা, যা ফেরত পাওয়ার আশা আছে (টাকা)<input type="number" id="receivable" min="0" step="any" /></label>
+    </div>
+
+    <h2>৩. আপনার ঋণ</h2>
+    <div class="row">
+      <label>পরিশোধযোগ্য ঋণ ও বকেয়া (টাকা)<input type="number" id="debts" min="0" step="any" /></label>
+    </div>
+
+    <h2>৪. নিসাবের ভিত্তি</h2>
+    <div class="row">
+      <label>কোন নিসাব ধরবেন?
+        <select id="basis">
+          <option value="silver">রুপার নিসাব (৫২.৫ ভরি)</option>
+          <option value="gold">সোনার নিসাব (৭.৫ ভরি)</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="result" class="result-box"></div>
+  </div>
+
+  <h2>যাকাতের নিয়ম সংক্ষেপে</h2>
+  <ul>
+    <li>সোনার নিসাব ৭.৫ ভরি (প্রায় ৮৭.৪৮ গ্রাম) এবং রুপার নিসাব ৫২.৫ ভরি (প্রায় ৬১২.৩৬ গ্রাম)।</li>
+    <li>নিসাবের সমান বা বেশি সম্পদ এক চান্দ্র বছর হাতে থাকলে সেই সম্পদের ২.৫% যাকাত দিতে হয়।</li>
+    <li>নগদ টাকা, সোনা, রুপা ও ব্যবসার পণ্য যাকাতযোগ্য সম্পদ। পরিশোধযোগ্য ঋণ বাদ যায়।</li>
+  </ul>
+  <p><strong>দ্রষ্টব্য:</strong> কোন নিসাব ধরা হবে, কোন সম্পদ যাকাতযোগ্য এবং ঋণ কীভাবে বাদ যাবে, এ নিয়ে আলেমদের মধ্যে মতভেদ আছে। এই ক্যালকুলেটর আনুমানিক হিসাব দেয়। চূড়ান্ত সিদ্ধান্তের আগে নির্ভরযোগ্য আলেম বা ইসলামিক ফিকহ বিশেষজ্ঞের পরামর্শ নিন।</p>
+</Layout>
+
+<style>
+  label { display: flex; flex-direction: column; flex: 1; min-width: 200px; gap: 4px; font-size: .95rem; }
+  .note { font-size: .9rem; color: #5a6560; margin-top: 0; }
+  .result-box { margin-top: 16px; padding: 16px; border-radius: 10px; background: #eef7f2; font-size: 1.1rem; }
+  .result-box .big { font-size: 1.6rem; font-weight: 700; color: #0b6e4f; }
+</style>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const n = (id) => Number($(id).value) || 0;
+  const fmt = (x) => x.toLocaleString('bn-BD', { maximumFractionDigits: 2 });
+
+  function calc() {
+    const gp = n('goldPrice'), sp = n('silverPrice');
+    const assets = n('cash') + n('goods') + n('receivable') + n('goldBhori') * gp + n('silverBhori') * sp;
+    const net = Math.max(assets - n('debts'), 0);
+    const basis = $('basis').value;
+    const nisab = basis === 'gold' ? 7.5 * gp : 52.5 * sp;
+    const out = $('result');
+
+    if (nisab === 0) {
+      out.innerHTML = 'নিসাব বের করতে ওপরে ' + (basis === 'gold' ? 'সোনার' : 'রুপার') + ' দাম বসান।';
+      return;
+    }
+    let html = 'মোট যাকাতযোগ্য সম্পদ (ঋণ বাদে): <strong>' + fmt(net) + ' টাকা</strong><br>';
+    html += 'নিসাবের মূল্য: <strong>' + fmt(nisab) + ' টাকা</strong><br><br>';
+    if (net >= nisab) {
+      html += 'আপনার যাকাত: <span class="big">' + fmt(net * 0.025) + ' টাকা</span>';
+    } else {
+      html += 'আপনার সম্পদ নিসাবের কম, তাই এই হিসাবে যাকাত ফরজ নয়।';
+    }
+    out.innerHTML = html;
+  }
+  $('zk').addEventListener('input', calc);
+  $('zk').addEventListener('change', calc);
+  calc();
+</script>
