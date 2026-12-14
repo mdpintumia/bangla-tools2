@@ -1,0 +1,81 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="সোনার ওজন কনভার্টার: ভরি, আনা, রতি, গ্রাম | বাংলা টুলস" description="ভরি, আনা, রতি ও গ্রামের মধ্যে সহজে রূপান্তর করুন। ১ ভরি সমান কত গ্রাম, সোনার ওজনের মূল্য বের করার সুবিধাসহ।">
+  <h1>সোনার ওজন কনভার্টার</h1>
+  <p>ভরি, আনা, রতি ও গ্রামের মধ্যে রূপান্তর করুন। সোনার দাম দিলে ওজন অনুযায়ী মূল্যও দেখতে পাবেন।</p>
+
+  <div class="card" id="gold">
+    <div class="row">
+      <label>ওজন<input type="number" id="val" value="1" min="0" step="any" /></label>
+      <label>একক
+        <select id="unit">
+          <option value="bhori">ভরি</option>
+          <option value="ana">আনা</option>
+          <option value="roti">রতি</option>
+          <option value="gram">গ্রাম</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label>সোনার দাম, প্রতি ভরি (ঐচ্ছিক, টাকা)<input type="number" id="price" min="0" step="any" /></label>
+    </div>
+    <div id="result" class="result-box"></div>
+  </div>
+
+  <h2>সোনার ওজনের একক</h2>
+  <ul>
+    <li>১ ভরি = ১৬ আনা = ৯৬ রতি</li>
+    <li>১ আনা = ৬ রতি</li>
+    <li>১ ভরি = ১১.৬৬৪ গ্রাম (বাংলাদেশে প্রচলিত মান)</li>
+    <li>১ আনা = ০.৭২৯ গ্রাম, ১ রতি = ০.১২১৫ গ্রাম</li>
+  </ul>
+  <p><strong>দ্রষ্টব্য:</strong> সোনার দাম ক্যারেটভেদে (২২, ২১, ১৮) আলাদা হয় এবং প্রতিদিন বদলায়। সঠিক দামের জন্য বাংলাদেশ জুয়েলার্স সমিতির (বাজুস) ঘোষিত দাম বা নিজের স্বর্ণকারের কাছে যাচাই করুন। গহনার মজুরি ও ভ্যাট আলাদা যোগ হয়।</p>
+</Layout>
+
+<style is:global>
+  #gold label { display: flex; flex-direction: column; flex: 1; min-width: 200px; gap: 4px; font-size: .95rem; }
+  .result-box { margin-top: 16px; padding: 16px; border-radius: 10px; background: #eef7f2; font-size: 1.05rem; }
+  .gold-big { font-size: 1.5rem; font-weight: 700; color: #0b6e4f; }
+</style>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const n = (id) => Number($(id).value) || 0;
+  const fmt = (x) => x.toLocaleString('bn-BD', { maximumFractionDigits: 4 });
+  const money = (x) => x.toLocaleString('bn-BD', { maximumFractionDigits: 0 });
+
+  const BHORI = 11.664;
+  const G = { bhori: BHORI, ana: BHORI / 16, roti: BHORI / 96, gram: 1 };
+
+  function calc() {
+    const v = n('val');
+    const grams = v * G[$('unit').value];
+    const bhori = grams / BHORI;
+    const ana = grams / G.ana;
+    const roti = grams / G.roti;
+
+    let tr = Math.round(roti * 100) / 100;
+    const b = Math.floor(tr / 96);
+    tr = Math.round((tr - b * 96) * 100) / 100;
+    const a = Math.floor(tr / 6);
+    tr = Math.round((tr - a * 6) * 100) / 100;
+
+    let html =
+      '<div class="gold-big">' + fmt(b) + ' ভরি ' + fmt(a) + ' আনা ' + fmt(tr) + ' রতি</div><br>' +
+      'ভরি: <strong>' + fmt(bhori) + '</strong><br>' +
+      'আনা: <strong>' + fmt(ana) + '</strong><br>' +
+      'রতি: <strong>' + fmt(roti) + '</strong><br>' +
+      'গ্রাম: <strong>' + fmt(grams) + '</strong>';
+
+    const p = n('price');
+    if (p > 0) {
+      html += '<br><br>এই ওজনের মূল্য (গহনার মজুরি ছাড়া): <strong>' + money(bhori * p) + ' টাকা</strong>';
+    }
+    $('result').innerHTML = html;
+  }
+
+  $('gold').addEventListener('input', calc);
+  $('gold').addEventListener('change', calc);
+  calc();
+</script>
