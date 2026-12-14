@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="যোগাযোগ | বাংলা টুলস" description="বাংলা টুলস-এর সাথে যোগাযোগ করুন। মতামত, ভুল সংশোধন বা নতুন টুলের পরামর্শ জানান।">
+  <h1>যোগাযোগ</h1>
+  <p>কোনো টুলে ভুল পেলে, মতামত থাকলে বা নতুন কোনো টুলের পরামর্শ থাকলে আমাদের ইমেইল করুন।</p>
+  <div class="card">
+    <p>ইমেইল: <span id="mail" data-u="mdpintumia36@gmail.com" data-d="gmail.com"></span></p>
+    <p>সাধারণত কয়েক দিনের মধ্যে উত্তর দেওয়া হয়।</p>
+  </div>
+</Layout>
+
+<script>
+  const el = document.getElementById('mail');
+  const addr = el.dataset.u + '@' + el.dataset.d;
+  el.innerHTML = '<a href="mailto:' + addr + '">' + addr + '</a>';
+</script>
