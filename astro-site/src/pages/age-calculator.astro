@@ -1,0 +1,81 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="বয়স ক্যালকুলেটর: জন্মতারিখ থেকে বয়স হিসাব | বাংলা টুলস" description="জন্মতারিখ দিয়ে বছর, মাস ও দিনে আপনার বয়স বের করুন। চাকরির আবেদনের জন্য নির্দিষ্ট তারিখ অনুযায়ী বয়সও দেখা যায়।">
+  <h1>বয়স ক্যালকুলেটর</h1>
+  <p>জন্মতারিখ দিন, বছর-মাস-দিনে আপনার সঠিক বয়স জেনে নিন।</p>
+
+  <div class="card" id="age">
+    <div class="row">
+      <label>জন্মতারিখ<input type="date" id="dob" /></label>
+      <label>যে তারিখ অনুযায়ী বয়স দেখবেন<input type="date" id="asof" /></label>
+    </div>
+    <p class="hint">"যে তারিখ অনুযায়ী" ঘরে আজকের তারিখ আগে থেকেই বসানো আছে। চাকরির বিজ্ঞপ্তিতে আবেদনের শেষ তারিখে বয়স দেখতে চাইলে সেই তারিখ বসান।</p>
+    <div id="result" class="result-box"></div>
+  </div>
+
+  <h2>বয়স কীভাবে হিসাব হয়</h2>
+  <p>জন্মতারিখ থেকে নির্দিষ্ট তারিখ পর্যন্ত পূর্ণ বছর, তারপর পূর্ণ মাস এবং বাকি দিন গোনা হয়। মাসের দিনসংখ্যা ও লিপ ইয়ার হিসাবে ধরা হয়।</p>
+  <p><strong>দ্রষ্টব্য:</strong> সরকারি চাকরি, পাসপোর্ট বা অন্যান্য অফিসিয়াল কাজে বয়সের নিয়ম আলাদা হতে পারে। সংশ্লিষ্ট বিজ্ঞপ্তি বা অফিসের নিয়ম দেখে নিন।</p>
+</Layout>
+
+<style is:global>
+  #age label { display: flex; flex-direction: column; flex: 1; min-width: 200px; gap: 4px; font-size: .95rem; }
+  #age .hint { font-size: .9rem; color: #5a6560; margin: 4px 0 0; }
+  .result-box { margin-top: 16px; padding: 16px; border-radius: 10px; background: #eef7f2; font-size: 1.05rem; }
+  .age-big { font-size: 1.6rem; font-weight: 700; color: #0b6e4f; }
+</style>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const fmt = (x) => x.toLocaleString('bn-BD', { maximumFractionDigits: 0 });
+  const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return { y, m, d }; };
+  const utc = (o) => Date.UTC(o.y, o.m - 1, o.d);
+  const dayName = (o) => new Date(utc(o)).toLocaleDateString('bn-BD', { weekday: 'long', timeZone: 'UTC' });
+
+  const now = new Date();
+  $('asof').value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
+  function calc() {
+    const out = $('result');
+    if (!$('dob').value || !$('asof').value) {
+      out.textContent = 'জন্মতারিখ বাছাই করুন।';
+      return;
+    }
+    const b = parse($('dob').value);
+    const t = parse($('asof').value);
+    if (utc(b) > utc(t)) {
+      out.textContent = 'জন্মতারিখ হিসাবের তারিখের পরে হতে পারে না।';
+      return;
+    }
+
+    let y = t.y - b.y;
+    let m = t.m - b.m;
+    let d = t.d - b.d;
+    if (d < 0) {
+      m -= 1;
+      d += new Date(Date.UTC(t.y, t.m - 1, 0)).getUTCDate();
+    }
+    if (m < 0) {
+      y -= 1;
+      m += 12;
+    }
+
+    const days = Math.round((utc(t) - utc(b)) / 86400000);
+    let next = Date.UTC(t.y, b.m - 1, b.d);
+    if (next < utc(t)) next = Date.UTC(t.y + 1, b.m - 1, b.d);
+    const toNext = Math.round((next - utc(t)) / 86400000);
+
+    out.innerHTML =
+      '<div class="age-big">' + fmt(y) + ' বছর ' + fmt(m) + ' মাস ' + fmt(d) + ' দিন</div><br>' +
+      'মোট মাস: <strong>' + fmt(y * 12 + m) + '</strong><br>' +
+      'মোট সপ্তাহ: <strong>' + fmt(Math.floor(days / 7)) + '</strong><br>' +
+      'মোট দিন: <strong>' + fmt(days) + '</strong><br>' +
+      'জন্মের বার: <strong>' + dayName(b) + '</strong><br>' +
+      'পরের জন্মদিন: <strong>' + (toNext === 0 ? 'আজই!' : fmt(toNext) + ' দিন পর') + '</strong>';
+  }
+
+  $('age').addEventListener('input', calc);
+  $('age').addEventListener('change', calc);
+  calc();
+</script>
