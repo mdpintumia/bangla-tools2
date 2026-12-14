@@ -1,0 +1,99 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="ঋণ ও EMI ক্যালকুলেটর: মাসিক কিস্তি হিসাব | বাংলা টুলস" description="ঋণের পরিমাণ, সুদের হার ও মেয়াদ দিয়ে মাসিক কিস্তি, মোট সুদ ও পরিশোধের সারণি বের করুন। ব্যাংক ঋণ, গাড়ি ও বাড়ি ঋণের জন্য।">
+  <h1>ঋণ ও EMI ক্যালকুলেটর</h1>
+  <p>ঋণের পরিমাণ, বার্ষিক সুদের হার ও মেয়াদ দিন। মাসিক কিস্তি, মোট সুদ ও পরিশোধের সারণি দেখুন।</p>
+
+  <div class="card" id="emi">
+    <div class="row">
+      <label>ঋণের পরিমাণ (টাকা)<input type="number" id="amount" value="1000000" min="0" step="any" /></label>
+      <label>বার্ষিক সুদের হার (%)<input type="number" id="rate" value="10" min="0" step="any" /></label>
+    </div>
+    <div class="row">
+      <label>মেয়াদ<input type="number" id="term" value="5" min="1" step="any" /></label>
+      <label>একক
+        <select id="unit">
+          <option value="year">বছর</option>
+          <option value="month">মাস</option>
+        </select>
+      </label>
+    </div>
+    <div id="result" class="result-box"></div>
+  </div>
+
+  <details class="card">
+    <summary>মাসওয়ারি পরিশোধের সারণি দেখুন</summary>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>মাস</th><th>কিস্তি</th><th>আসল</th><th>সুদ</th><th>বাকি ঋণ</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <h2>হিসাবের পদ্ধতি</h2>
+  <p>এখানে হ্রাসমান স্থিতির (reducing balance) পদ্ধতিতে সমান মাসিক কিস্তি (EMI) ধরা হয়েছে।</p>
+  <p>সূত্র: কিস্তি = P × r × (১+r)ⁿ ÷ ((১+r)ⁿ − ১)। এখানে P হলো ঋণের পরিমাণ, r হলো মাসিক সুদের হার (বার্ষিক হার ÷ ১২ ÷ ১০০) এবং n হলো মোট মাস।</p>
+  <p><strong>দ্রষ্টব্য:</strong> ব্যাংকভেদে সুদের হিসাবের নিয়ম, প্রসেসিং ফি, বীমা ও অন্যান্য চার্জ আলাদা হতে পারে। তাই ব্যাংকের চূড়ান্ত কিস্তি এখানকার হিসাব থেকে সামান্য ভিন্ন হতে পারে। ঋণ নেওয়ার আগে সংশ্লিষ্ট ব্যাংকের সাথে নিশ্চিত হয়ে নিন।</p>
+</Layout>
+
+<style is:global>
+  #emi label { display: flex; flex-direction: column; flex: 1; min-width: 200px; gap: 4px; font-size: .95rem; }
+  .result-box { margin-top: 16px; padding: 16px; border-radius: 10px; background: #eef7f2; font-size: 1.05rem; }
+  .emi-big { font-size: 1.7rem; font-weight: 700; color: #0b6e4f; }
+  .tablewrap { overflow-x: auto; margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+</style>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const n = (id) => Number($(id).value) || 0;
+  const fmt = (x) => x.toLocaleString('bn-BD', { maximumFractionDigits: 0 });
+
+  function calc() {
+    const P = n('amount');
+    const annual = n('rate');
+    let months = n('term');
+    if ($('unit').value === 'year') months *= 12;
+    months = Math.round(months);
+    const out = $('result');
+    const rows = $('rows');
+
+    if (P <= 0 || months <= 0) {
+      out.textContent = 'ঋণের পরিমাণ ও মেয়াদ দিন।';
+      rows.innerHTML = '';
+      return;
+    }
+    if (months > 600) {
+      out.textContent = 'মেয়াদ সর্বোচ্চ ৫০ বছর (৬০০ মাস) দিন।';
+      rows.innerHTML = '';
+      return;
+    }
+
+    const r = annual / 12 / 100;
+    const emi = r === 0 ? P / months : (P * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+    const total = emi * months;
+    const interest = total - P;
+
+    out.innerHTML =
+      'মাসিক কিস্তি: <div class="emi-big">' + fmt(emi) + ' টাকা</div>' +
+      '<br>মোট সুদ: <strong>' + fmt(interest) + ' টাকা</strong>' +
+      '<br>মোট পরিশোধ: <strong>' + fmt(total) + ' টাকা</strong>' +
+      '<br>কিস্তির সংখ্যা: <strong>' + fmt(months) + ' টি</strong>';
+
+    let bal = P;
+    let html = '';
+    for (let i = 1; i <= months; i++) {
+      const intr = bal * r;
+      const prin = emi - intr;
+      bal = Math.max(bal - prin, 0);
+      html += '<tr><td>' + fmt(i) + '</td><td>' + fmt(emi) + '</td><td>' + fmt(prin) + '</td><td>' + fmt(intr) + '</td><td>' + fmt(bal) + '</td></tr>';
+    }
+    rows.innerHTML = html;
+  }
+
+  $('emi').addEventListener('input', calc);
+  $('emi').addEventListener('change', calc);
+  calc();
+</script>
