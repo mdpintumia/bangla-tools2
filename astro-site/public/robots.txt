@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bangla-tools.mdpintumia36.workers.dev/sitemap-index.xml
