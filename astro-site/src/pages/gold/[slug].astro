@@ -1,0 +1,59 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+export function getStaticPaths() {
+  const units = {
+    bhori: { name: 'ভরি', g: 11.664 },
+    ana: { name: 'আনা', g: 11.664 / 16 },
+    roti: { name: 'রতি', g: 11.664 / 96 },
+    gram: { name: 'গ্রাম', g: 1 },
+  };
+  const values = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 50, 100];
+  const paths = [];
+  for (const f of Object.keys(units))
+    for (const t of Object.keys(units))
+      if (f !== t)
+        for (const v of values)
+          paths.push({ params: { slug: `${v}-${f}-koto-${t}` }, props: { f, t, v, units } });
+  return paths;
+}
+
+const { f, t, v, units } = Astro.props;
+const fmt = (x) => x.toLocaleString('bn-BD', { maximumFractionDigits: 4 });
+const conv = (x) => (x * units[f].g) / units[t].g;
+const result = conv(v);
+const table = Array.from({ length: 20 }, (_, i) => i + 1);
+const others = Object.keys(units).filter((k) => k !== f && k !== t);
+---
+<Layout
+  title={`${fmt(v)} ${units[f].name} সমান কত ${units[t].name}? | বাংলা টুলস`}
+  description={`${fmt(v)} ${units[f].name} = ${fmt(result)} ${units[t].name}। সোনার ওজনের রূপান্তর সারণি ও হিসাবের নিয়মসহ।`}
+>
+  <h1>{fmt(v)} {units[f].name} সমান কত {units[t].name}?</h1>
+  <div class="card">
+    <p style="font-size:1.5rem;font-weight:700;color:#0b6e4f;margin:0">{fmt(v)} {units[f].name} = {fmt(result)} {units[t].name}</p>
+  </div>
+
+  <p>সোনার ওজন মাপার প্রচলিত একক হলো ভরি, আনা, রতি ও গ্রাম। বাংলাদেশে ১ ভরি = ১১.৬৬৪ গ্রাম, ১ ভরি = ১৬ আনা এবং ১ আনা = ৬ রতি।</p>
+  <p>হিসাব: ১ {units[f].name} = {fmt(units[f].g)} গ্রাম এবং ১ {units[t].name} = {fmt(units[t].g)} গ্রাম। তাই {fmt(v)} × {fmt(units[f].g)} ÷ {fmt(units[t].g)} = {fmt(result)} {units[t].name}।</p>
+
+  <h2>{units[f].name} থেকে {units[t].name} রূপান্তর সারণি</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>{units[f].name}</th><th>{units[t].name}</th></tr></thead>
+      <tbody>
+        {table.map((x) => <tr><td>{fmt(x)}</td><td>{fmt(conv(x))}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>নিজের ওজন দিয়ে হিসাব করুন</h2>
+  <p>সব এককে একসাথে ফল দেখতে এবং ওজন অনুযায়ী দাম বের করতে <a href="/gold-converter/">সোনার ওজন কনভার্টার</a> ব্যবহার করুন।</p>
+
+  <h2>আরও রূপান্তর</h2>
+  <ul>
+    {others.map((k) => <li><a href={`/gold/${v}-${f}-koto-${k}/`}>{fmt(v)} {units[f].name} সমান কত {units[k].name}?</a></li>)}
+  </ul>
+
+  <p><strong>দ্রষ্টব্য:</strong> সোনার দাম ক্যারেটভেদে আলাদা এবং প্রতিদিন বদলায়। সঠিক দামের জন্য বাজুসের ঘোষিত দাম বা নিজের স্বর্ণকারের কাছে যাচাই করুন।</p>
+</Layout>
