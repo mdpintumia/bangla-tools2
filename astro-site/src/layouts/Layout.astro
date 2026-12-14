@@ -18,7 +18,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
   <header>
     <a href="/" class="logo">বাংলা টুলস</a>
     <nav>
-      <a href="/jomir-ekok-converter/">জমির হিসাব</a> <a href="/zakat-calculator/" style="margin-left:14px">যাকাত</a> <a href="/emi-calculator/" style="margin-left:14px">ঋণ/EMI</a> <a href="/gold-converter/" style="margin-left:14px">সোনা</a> <a href="/age-calculator/" style="margin-left:14px">বয়স</a> <a href="/taka-kothay/" style="margin-left:14px">টাকা কথায়</a>
+      <a href="/jomir-ekok-converter/">জমির হিসাব</a> <a href="/zakat-calculator/" style="margin-left:14px">যাকাত</a> <a href="/emi-calculator/" style="margin-left:14px">ঋণ/EMI</a> <a href="/gold-converter/" style="margin-left:14px">সোনা</a> <a href="/age-calculator/" style="margin-left:14px">বয়স</a> <a href="/taka-kothay/" style="margin-left:14px">টাকা কথায়</a> <a href="/gpa-calculator/">GPA</a> <a href="/dps-fdr-calculator/">ডিপিএস/এফডিআর</a>
     </nav>
   </header>
   <main><slot /></main>
@@ -34,6 +34,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
   body { margin: 0; font-family: 'Hind Siliguri', sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
   header { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: var(--brand); }
   header a { color: #fff; text-decoration: none; font-weight: 600; }
+  header nav { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: flex-end; }
   header .logo { font-size: 1.3rem; }
   main { max-width: 820px; margin: 0 auto; padding: 24px 16px; }
   h1 { font-size: 1.8rem; line-height: 1.3; }

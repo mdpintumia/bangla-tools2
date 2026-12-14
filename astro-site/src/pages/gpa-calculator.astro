@@ -1,0 +1,121 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="GPA ক্যালকুলেটর: SSC, HSC জিপিএ ও বিশ্ববিদ্যালয় CGPA | বাংলা টুলস" description="বিষয়ভিত্তিক নম্বর দিয়ে SSC ও HSC-র GPA এবং ক্রেডিট দিয়ে বিশ্ববিদ্যালয়ের CGPA বের করুন। ৪র্থ বিষয়ের হিসাবসহ।">
+  <h1>GPA ও CGPA ক্যালকুলেটর</h1>
+  <p>SSC/HSC-র জিপিএ এবং বিশ্ববিদ্যালয়ের সিজিপিএ সহজে হিসাব করুন।</p>
+
+  <div class="card" id="ssc">
+    <h2>SSC / HSC জিপিএ</h2>
+    <p class="hint">প্রতিটি বিষয়ের মোট নম্বর (১০০-এর মধ্যে, দুই পত্র থাকলে যোগফল শতকরায়) লিখুন। ৪র্থ (ঐচ্ছিক) বিষয় হলে টিক দিন।</p>
+    <div id="subjects"></div>
+    <button type="button" class="btn" id="addSub">+ বিষয় যোগ</button>
+    <button type="button" class="btn" id="delSub">− শেষ বিষয় বাদ</button>
+    <div id="sscResult" class="result-box"></div>
+  </div>
+
+  <div class="card" id="cg">
+    <h2>বিশ্ববিদ্যালয় CGPA</h2>
+    <p class="hint">প্রতিটি সারিতে কোর্সের ক্রেডিট এবং সেই কোর্সের গ্রেড পয়েন্ট লিখুন। সেমিস্টার ধরে হিসাব করতে চাইলে সেমিস্টারের মোট ক্রেডিট ও GPA লিখুন।</p>
+    <div id="courses"></div>
+    <button type="button" class="btn" id="addCourse">+ সারি যোগ</button>
+    <button type="button" class="btn" id="delCourse">− শেষ সারি বাদ</button>
+    <div id="cgResult" class="result-box"></div>
+  </div>
+
+  <h2>SSC/HSC-র গ্রেড তালিকা</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>নম্বর</th><th>গ্রেড</th><th>গ্রেড পয়েন্ট</th></tr></thead>
+      <tbody>
+        <tr><td>৮০–১০০</td><td>A+</td><td>৫.০০</td></tr>
+        <tr><td>৭০–৭৯</td><td>A</td><td>৪.০০</td></tr>
+        <tr><td>৬০–৬৯</td><td>A−</td><td>৩.৫০</td></tr>
+        <tr><td>৫০–৫৯</td><td>B</td><td>৩.০০</td></tr>
+        <tr><td>৪০–৪৯</td><td>C</td><td>২.০০</td></tr>
+        <tr><td>৩৩–৩৯</td><td>D</td><td>১.০০</td></tr>
+        <tr><td>০–৩২</td><td>F</td><td>০.০০</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>৪র্থ বিষয়ের হিসাব</h2>
+  <p>ঐচ্ছিক (৪র্থ) বিষয়ে ২.০০-এর বেশি যে গ্রেড পয়েন্ট পাওয়া যায়, সেটুকু মূল জিপিএতে যোগ হয়। যেমন ৪র্থ বিষয়ে ৩.৫০ পেলে ১.৫০ যোগ হবে। মোট জিপিএ ৫.০০-এর বেশি হয় না।</p>
+  <p><strong>দ্রষ্টব্য:</strong> বিশ্ববিদ্যালয়ভেদে গ্রেডিং স্কেল (৪.০০ বা অন্য) আলাদা হতে পারে। এখানে আপনার দেওয়া গ্রেড পয়েন্ট ক্রেডিট দিয়ে গুণ করে গড় করা হয়। চূড়ান্ত ফলের জন্য বোর্ড বা বিশ্ববিদ্যালয়ের ফলাফলই প্রামাণ্য।</p>
+</Layout>
+
+<style is:global>
+  #ssc .hint, #cg .hint { font-size: .9rem; color: #5a6560; margin: 0 0 10px; }
+  .result-box { margin-top: 16px; padding: 16px; border-radius: 10px; background: #eef7f2; font-size: 1.05rem; }
+  .gpa-big { font-size: 1.7rem; font-weight: 700; color: #0b6e4f; }
+  .btn { font: inherit; padding: 6px 14px; border: 1px solid #0b6e4f; background: #fff; color: #0b6e4f; border-radius: 8px; cursor: pointer; margin-right: 6px; }
+  .gline { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .gline input[type=text], .gline input[type=number] { flex: 1; min-width: 90px; }
+  .gline .g { min-width: 90px; font-weight: 600; color: #0b6e4f; }
+</style>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const f2 = (x) => x.toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const point = (m) => (m >= 80 ? 5 : m >= 70 ? 4 : m >= 60 ? 3.5 : m >= 50 ? 3 : m >= 40 ? 2 : m >= 33 ? 1 : 0);
+  const letter = (g) => (g >= 5 ? 'A+' : g >= 4 ? 'A' : g >= 3.5 ? 'A-' : g >= 3 ? 'B' : g >= 2 ? 'C' : g >= 1 ? 'D' : 'F');
+
+  function addSub() {
+    const d = document.createElement('div');
+    d.className = 'gline';
+    d.innerHTML = '<input type="text" placeholder="বিষয়" /><input type="number" class="m" placeholder="নম্বর" min="0" max="100" step="any" /><label><input type="checkbox" class="opt" /> ৪র্থ</label><span class="g"></span>';
+    $('subjects').appendChild(d);
+  }
+  function addCourse() {
+    const d = document.createElement('div');
+    d.className = 'gline';
+    d.innerHTML = '<input type="text" placeholder="কোর্স/সেমিস্টার" /><input type="number" class="cr" placeholder="ক্রেডিট" min="0" step="any" /><input type="number" class="gp" placeholder="গ্রেড পয়েন্ট" min="0" max="5" step="any" />';
+    $('courses').appendChild(d);
+  }
+  for (let i = 0; i < 9; i++) addSub();
+  for (let i = 0; i < 6; i++) addCourse();
+
+  function calcSsc() {
+    let mainSum = 0, mainCount = 0, bonus = 0, fail = false, bad = false;
+    document.querySelectorAll('#subjects .gline').forEach((row) => {
+      const v = row.querySelector('.m').value;
+      const g = row.querySelector('.g');
+      if (v === '') { g.textContent = ''; return; }
+      const m = Number(v);
+      if (m < 0 || m > 100) { g.textContent = '০-১০০ দিন'; bad = true; return; }
+      const p = point(m);
+      g.textContent = letter(p) + ' (' + f2(p) + ')';
+      if (row.querySelector('.opt').checked) bonus += Math.max(p - 2, 0);
+      else { mainSum += p; mainCount++; if (p === 0) fail = true; }
+    });
+    const out = $('sscResult');
+    if (bad) { out.textContent = 'নম্বর ০ থেকে ১০০-এর মধ্যে দিন।'; return; }
+    if (mainCount === 0) { out.textContent = 'বিষয়ের নম্বর লিখুন।'; return; }
+    if (fail) { out.innerHTML = 'কোনো বিষয়ে F আছে, তাই ফল: <strong>অকৃতকার্য (GPA ০.০০)</strong>'; return; }
+    const gpa = Math.min((mainSum + bonus) / mainCount, 5);
+    out.innerHTML = 'আপনার GPA: <div class="gpa-big">' + f2(gpa) + ' (' + letter(gpa) + ')</div>';
+  }
+
+  function calcCg() {
+    let sum = 0, cr = 0;
+    document.querySelectorAll('#courses .gline').forEach((row) => {
+      const c = row.querySelector('.cr').value, g = row.querySelector('.gp').value;
+      if (c === '' || g === '') return;
+      sum += Number(c) * Number(g);
+      cr += Number(c);
+    });
+    const out = $('cgResult');
+    if (cr === 0) { out.textContent = 'ক্রেডিট ও গ্রেড পয়েন্ট লিখুন।'; return; }
+    out.innerHTML = 'মোট ক্রেডিট: <strong>' + cr.toLocaleString('bn-BD') + '</strong><br>আপনার CGPA: <div class="gpa-big">' + f2(sum / cr) + '</div>';
+  }
+
+  $('addSub').onclick = () => { addSub(); calcSsc(); };
+  $('delSub').onclick = () => { const l = $('subjects').lastElementChild; if (l) l.remove(); calcSsc(); };
+  $('addCourse').onclick = () => { addCourse(); calcCg(); };
+  $('delCourse').onclick = () => { const l = $('courses').lastElementChild; if (l) l.remove(); calcCg(); };
+  $('ssc').addEventListener('input', calcSsc);
+  $('cg').addEventListener('input', calcCg);
+  calcSsc();
+  calcCg();
+</script>

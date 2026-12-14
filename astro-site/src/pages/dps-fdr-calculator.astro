@@ -1,0 +1,95 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="ডিপিএস ও এফডিআর ক্যালকুলেটর: মুনাফা ও মেয়াদপূর্তির টাকা | বাংলা টুলস" description="মাসিক ডিপিএস-এর মেয়াদপূর্তিতে কত টাকা পাবেন এবং এফডিআর-এ কত মুনাফা হবে, সহজে হিসাব করুন।">
+  <h1>ডিপিএস ও এফডিআর ক্যালকুলেটর</h1>
+  <p>ব্যাংকে সঞ্চয় করলে মেয়াদ শেষে কত টাকা পাবেন, তা আগে থেকে হিসাব করে নিন।</p>
+
+  <div class="card" id="fdr">
+    <h2>এফডিআর (স্থায়ী আমানত)</h2>
+    <div class="row">
+      <label>জমার পরিমাণ (টাকা)<input type="number" id="fp" value="100000" min="0" step="any" /></label>
+      <label>বার্ষিক মুনাফার হার (%)<input type="number" id="fr" value="8" min="0" step="any" /></label>
+    </div>
+    <div class="row">
+      <label>মেয়াদ<input type="number" id="ft" value="1" min="0" step="any" /></label>
+      <label>একক
+        <select id="fu"><option value="year">বছর</option><option value="month">মাস</option></select>
+      </label>
+      <label>উৎসে কর (%), জানা থাকলে<input type="number" id="ftax" min="0" max="100" step="any" placeholder="ঐচ্ছিক" /></label>
+    </div>
+    <div id="fres" class="result-box"></div>
+  </div>
+
+  <div class="card" id="dps">
+    <h2>ডিপিএস (মাসিক সঞ্চয়)</h2>
+    <div class="row">
+      <label>মাসিক কিস্তি (টাকা)<input type="number" id="dd" value="5000" min="0" step="any" /></label>
+      <label>বার্ষিক মুনাফার হার (%)<input type="number" id="dr" value="8" min="0" step="any" /></label>
+    </div>
+    <div class="row">
+      <label>মেয়াদ<input type="number" id="dt" value="5" min="0" step="any" /></label>
+      <label>একক
+        <select id="du"><option value="year">বছর</option><option value="month">মাস</option></select>
+      </label>
+      <label>উৎসে কর (%), জানা থাকলে<input type="number" id="dtax" min="0" max="100" step="any" placeholder="ঐচ্ছিক" /></label>
+    </div>
+    <div id="dres" class="result-box"></div>
+  </div>
+
+  <h2>হিসাবের পদ্ধতি</h2>
+  <ul>
+    <li><strong>এফডিআর, সরল মুনাফা:</strong> জমা × বার্ষিক হার × বছর। মুনাফা প্রতি মাসে বা ত্রৈমাসিকে তুলে নিলে এটি প্রযোজ্য।</li>
+    <li><strong>এফডিআর, চক্রবৃদ্ধি:</strong> প্রতি ৩ মাসে মুনাফা মূলধনে যোগ হলে মেয়াদশেষে বেশি পাওয়া যায়।</li>
+    <li><strong>ডিপিএস:</strong> প্রতি মাসের শুরুতে কিস্তি জমা এবং মাসিক হারে চক্রবৃদ্ধি ধরা হয়েছে।</li>
+  </ul>
+  <p><strong>দ্রষ্টব্য:</strong> ব্যাংকভেদে মুনাফা গণনার পদ্ধতি (মাসিক বা ত্রৈমাসিক), উৎসে কর, আবগারি শুল্ক ও অন্যান্য কর্তন আলাদা। তাই ব্যাংকের চূড়ান্ত অঙ্ক এখানকার হিসাব থেকে ভিন্ন হতে পারে। আমানতের আগে সংশ্লিষ্ট ব্যাংকের সাথে নিশ্চিত হয়ে নিন।</p>
+</Layout>
+
+<style is:global>
+  #fdr label, #dps label { display: flex; flex-direction: column; flex: 1; min-width: 180px; gap: 4px; font-size: .95rem; }
+  .result-box { margin-top: 16px; padding: 16px; border-radius: 10px; background: #eef7f2; font-size: 1.05rem; }
+  .fd-big { font-size: 1.5rem; font-weight: 700; color: #0b6e4f; }
+</style>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const n = (id) => Number($(id).value) || 0;
+  const money = (x) => Math.round(x).toLocaleString('bn-BD');
+
+  function calcFdr() {
+    const P = n('fp'), r = n('fr'), tax = n('ftax');
+    let m = n('ft'); if ($('fu').value === 'year') m *= 12;
+    const out = $('fres');
+    if (P <= 0 || m <= 0) { out.textContent = 'জমার পরিমাণ ও মেয়াদ দিন।'; return; }
+    const simple = (P * r / 100 * m) / 12;
+    const comp = P * Math.pow(1 + r / 400, m / 3) - P;
+    const net = (x) => x * (1 - tax / 100);
+    let h = '<strong>সরল মুনাফা (মুনাফা তুলে নিলে):</strong><br>মোট মুনাফা: <span class="fd-big">' + money(simple) + ' টাকা</span><br>মেয়াদশেষে মোট: ' + money(P + simple) + ' টাকা';
+    if (tax > 0) h += '<br>কর কাটার পর মুনাফা: ' + money(net(simple)) + ' টাকা';
+    h += '<br><br><strong>ত্রৈমাসিক চক্রবৃদ্ধি (মুনাফা মূলধনে যোগ হলে):</strong><br>মোট মুনাফা: <span class="fd-big">' + money(comp) + ' টাকা</span><br>মেয়াদশেষে মোট: ' + money(P + comp) + ' টাকা';
+    if (tax > 0) h += '<br>কর কাটার পর মুনাফা: ' + money(net(comp)) + ' টাকা';
+    out.innerHTML = h;
+  }
+
+  function calcDps() {
+    const D = n('dd'), r = n('dr'), tax = n('dtax');
+    let m = Math.round(n('dt') * ($('du').value === 'year' ? 12 : 1));
+    const out = $('dres');
+    if (D <= 0 || m <= 0) { out.textContent = 'মাসিক কিস্তি ও মেয়াদ দিন।'; return; }
+    const i = r / 12 / 100;
+    const fv = i === 0 ? D * m : D * ((Math.pow(1 + i, m) - 1) / i) * (1 + i);
+    const dep = D * m, profit = fv - dep;
+    let h = 'মোট জমা: <strong>' + money(dep) + ' টাকা</strong><br>মোট মুনাফা: <strong>' + money(profit) + ' টাকা</strong>';
+    if (tax > 0) h += '<br>কর কাটার পর মুনাফা: <strong>' + money(profit * (1 - tax / 100)) + ' টাকা</strong>';
+    h += '<br>মেয়াদপূর্তিতে পাবেন (কর ছাড়া): <div class="fd-big">' + money(fv) + ' টাকা</div>';
+    out.innerHTML = h;
+  }
+
+  $('fdr').addEventListener('input', calcFdr);
+  $('fdr').addEventListener('change', calcFdr);
+  $('dps').addEventListener('input', calcDps);
+  $('dps').addEventListener('change', calcDps);
+  calcFdr();
+  calcDps();
+</script>
