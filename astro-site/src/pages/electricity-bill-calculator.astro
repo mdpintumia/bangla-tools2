@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="বিদ্যুৎ বিল ক্যালকুলেটর ২০২৬: ইউনিট অনুযায়ী বিল হিসাব | বাংলা টুলস" description="আবাসিক বিদ্যুতের ইউনিট ও লোড দিয়ে মাসিক বিল হিসাব করুন। জুন ২০২৬ থেকে কার্যকর বিইআরসি ট্যারিফ, ডিমান্ড চার্জ ও ৫% ভ্যাটসহ ধাপে ধাপে হিসাব।">
+  <h1>বিদ্যুৎ বিল ক্যালকুলেটর</h1>
+  <p>মাসে কত ইউনিট ব্যবহার করেছেন এবং আপনার অনুমোদিত লোড কত, তা দিলে আবাসিক বিদ্যুৎ বিলের হিসাব দেখুন।</p>
+
+  <div class="card" id="el">
+    <div class="row">
+      <label>ব্যবহৃত ইউনিট (কিলোওয়াট-ঘণ্টা)<input type="number" id="units" value="200" min="0" step="any" /></label>
+      <label>অনুমোদিত লোড (কিলোওয়াট), বিলে দেখুন<input type="number" id="load" value="1" min="0.5" step="any" /></label>
+      <label>মিটার ভাড়া, ঐচ্ছিক (টাকা)<input type="number" id="rent" min="0" step="any" /></label>
+    </div>
+    <div id="out" class="result-box"></div>
+  </div>
+
+  <h2>আবাসিক বিদ্যুতের ইউনিট রেট (জুন ২০২৬ থেকে)</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>মাসে ব্যবহার</th><th>প্রতি ইউনিট (টাকা)</th></tr></thead>
+      <tbody>
+        <tr><td>লাইফলাইন (মোট ৫০ ইউনিট বা কম হলে সব ইউনিট)</td><td>৪.৬৩</td></tr>
+        <tr><td>১–৭৫ ইউনিট</td><td>৫.২৬</td></tr>
+        <tr><td>৭৬–২০০ ইউনিট</td><td>৮.৫০</td></tr>
+        <tr><td>২০১–৩০০ ইউনিট</td><td>৯.১০</td></tr>
+        <tr><td>৩০১–৪০০ ইউনিট</td><td>৯.৬২</td></tr>
+        <tr><td>৪০১–৬০০ ইউনিট</td><td>১৫.০১</td></tr>
+        <tr><td>৬০১ ইউনিটের বেশি</td><td>১৭.৩৫</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>বিল কীভাবে হিসাব হয়</h2>
+  <ul>
+    <li>প্রতিটি স্তরের রেট শুধু সেই স্তরের ইউনিটের ওপর প্রযোজ্য। যেমন ৩০৫ ইউনিটে শেষ ৫ ইউনিট ৯.৬২ টাকায় ধরা হয়, সব ইউনিট নয়।</li>
+    <li>ডিমান্ড চার্জ: অনুমোদিত লোড (কিলোওয়াট) × ৪২ টাকা।</li>
+    <li>ভ্যাট: (বিদ্যুতের মূল্য + ডিমান্ড চার্জ)-এর ৫%।</li>
+    <li>মিটার ভাড়া আলাদা যোগ হয়। এখানে ঐচ্ছিক ঘরে দিলে মোটের সাথে যোগ করে দেখানো হবে।</li>
+    <li>লাইফলাইনের ব্যতিক্রম: ৫০ ইউনিটের বেশি হলেই সব ইউনিট স্তর অনুযায়ী হিসাব হয়, তাই ৫০ থেকে ৫১ ইউনিটে বিল হঠাৎ কিছুটা বাড়ে।</li>
+  </ul>
+  <p><strong>দ্রষ্টব্য:</strong> সর্বশেষ হালনাগাদ: ডিসেম্বর ২০২৬। এখানে আবাসিক (এলটি-এ) গ্রাহকের হিসাব দেখানো হয়েছে। প্রিপেইড বা সময়মতো পরিশোধের রিবেট, বকেয়া ও বিলম্ব ফি ধরা হয়নি, তাই আপনার আসল বিলের সাথে সামান্য পার্থক্য হতে পারে। ট্যারিফ বদলালে আমরা হালনাগাদ করব, তবে নিশ্চিত হতে আপনার বিতরণ কোম্পানির (ডেসকো, ডিপিডিসি, নেসকো, পল্লী বিদ্যুৎ ইত্যাদি) বিল দেখুন।</p>
+</Layout>
+
+<style is:global>
+  #el label { display: flex; flex-direction: column; flex: 1; min-width: 200px; gap: 4px; font-size: .95rem; }
+  .result-box { margin-top: 16px; padding: 16px; border-radius: 10px; background: #eef7f2; font-size: 1.02rem; }
+  .el-big { font-size: 1.7rem; font-weight: 700; color: #0b6e4f; }
+  .result-box table { margin: 8px 0; font-size: .95rem; }
+</style>
+
+<script>
+  import { elecBill } from '../lib/calc.js';
+  const $ = (id) => document.getElementById(id);
+  const n = (id) => Number($(id).value) || 0;
+  const bn = (x, d = 2) => x.toLocaleString('bn-BD', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const int = (x) => x.toLocaleString('bn-BD', { maximumFractionDigits: 2 });
+
+  function calc() {
+    const out = $('out');
+    const units = n('units');
+    const load = n('load') || 1;
+    if (units <= 0) { out.textContent = 'ব্যবহৃত ইউনিট লিখুন।'; return; }
+    const b = elecBill(units, load);
+    const rent = n('rent');
+
+    let h = '<table><thead><tr><th>ইউনিট</th><th>সংখ্যা</th><th>রেট</th><th>টাকা</th></tr></thead><tbody>';
+    b.rows.forEach((r) => {
+      h += '<tr><td>' + int(r.from) + '–' + int(r.to) + (r.lifeline ? ' (লাইফলাইন)' : '') + '</td><td>' + int(r.units) + '</td><td>' + bn(r.rate) + '</td><td>' + bn(r.amount) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    h += 'বিদ্যুতের মূল্য: <strong>' + bn(b.energy) + ' টাকা</strong><br>';
+    h += 'ডিমান্ড চার্জ (' + int(load) + ' কিলোওয়াট × ৪২): <strong>' + bn(b.demand) + ' টাকা</strong><br>';
+    h += 'ভ্যাট (৫%): <strong>' + bn(b.vat) + ' টাকা</strong><br>';
+    if (rent > 0) h += 'মিটার ভাড়া: <strong>' + bn(rent) + ' টাকা</strong><br>';
+    const total = b.total + rent;
+    h += '<br>আনুমানিক মোট বিল: <div class="el-big">' + bn(total) + ' টাকা</div>';
+    h += 'ইউনিটপ্রতি গড় খরচ: <strong>' + bn(total / units) + ' টাকা</strong>';
+    out.innerHTML = h;
+  }
+
+  $('el').addEventListener('input', calc);
+  calc();
+</script>

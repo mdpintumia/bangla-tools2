@@ -1,0 +1,128 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="আয়কর ক্যালকুলেটর ২০২৬-২৭: বেতন ও আয়ের কর হিসাব | বাংলা টুলস" description="২০২৬-২৭ করবর্ষের নতুন নিয়মে বেতন ও অন্যান্য আয়ের আয়কর হিসাব করুন। করমুক্ত সীমা ৪ লক্ষ টাকা, বেতনের এক-তৃতীয়াংশ ছাড় ও বিনিয়োগ রিবেটসহ।">
+  <h1>আয়কর ক্যালকুলেটর (২০২৬-২৭)</h1>
+  <p>বেতন ও অন্যান্য আয় দিন, অর্থ আইন ২০২৬ অনুযায়ী আপনার বার্ষিক আয়কর দেখুন। সাথে ধাপে ধাপে হিসাবও দেখতে পাবেন।</p>
+
+  <div class="card" id="tax">
+    <h2>আপনার আয়</h2>
+    <div class="row">
+      <label>মাসিক মোট বেতন, ভাতাসহ (টাকা)<input type="number" id="msal" min="0" step="any" /></label>
+      <label>বছরে বোনাস ও অন্যান্য বেতন-আয় (টাকা)<input type="number" id="bonus" min="0" step="any" /></label>
+    </div>
+    <div class="row">
+      <label>বেতন ছাড়া অন্যান্য করযোগ্য আয়, বার্ষিক (টাকা)<input type="number" id="other" min="0" step="any" /></label>
+    </div>
+
+    <h2>আপনার তথ্য</h2>
+    <div class="row">
+      <label>করদাতার ধরন
+        <select id="cat">
+          <option value="general">সাধারণ করদাতা</option>
+          <option value="woman">নারী বা ৬৫ বছর ও তদূর্ধ্ব</option>
+          <option value="disabled">প্রতিবন্ধী বা তৃতীয় লিঙ্গ</option>
+          <option value="freedom">গেজেটভুক্ত যুদ্ধাহত মুক্তিযোদ্ধা বা জুলাই যোদ্ধা</option>
+        </select>
+      </label>
+      <label>প্রতিবন্ধী সন্তানের সংখ্যা (একজন অভিভাবকের জন্য)<input type="number" id="kids" value="0" min="0" step="1" /></label>
+    </div>
+    <div class="row">
+      <label>বছরে যোগ্য বিনিয়োগ, যেমন সঞ্চয়পত্র, ডিপিএস, বীমা প্রিমিয়াম (টাকা)<input type="number" id="invest" min="0" step="any" /></label>
+      <label>ইতিমধ্যে কাটা বা পরিশোধিত কর, ঐচ্ছিক (টাকা)<input type="number" id="paid" min="0" step="any" /></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="first" /> আমি প্রথমবার রিটার্ন জমা দিচ্ছি</label>
+
+    <div id="out" class="result-box"></div>
+  </div>
+
+  <h2>২০২৬-২৭ করবর্ষের কর হার</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>করযোগ্য আয়ের অংশ</th><th>কর হার</th></tr></thead>
+      <tbody>
+        <tr><td>করমুক্ত সীমা পর্যন্ত (সাধারণ: ৪,০০,০০০)</td><td>০%</td></tr>
+        <tr><td>পরবর্তী ৩,০০,০০০</td><td>১০%</td></tr>
+        <tr><td>পরবর্তী ৪,০০,০০০</td><td>১৫%</td></tr>
+        <tr><td>পরবর্তী ৫,০০,০০০</td><td>২০%</td></tr>
+        <tr><td>পরবর্তী ২০,০০,০০০</td><td>২৫%</td></tr>
+        <tr><td>অবশিষ্ট আয়</td><td>৩০%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>করমুক্ত সীমা (ধরন অনুযায়ী)</h2>
+  <ul>
+    <li>সাধারণ করদাতা: ৪,০০,০০০ টাকা</li>
+    <li>নারী ও ৬৫ বছর বা তার বেশি বয়সী: ৪,৫০,০০০ টাকা</li>
+    <li>প্রতিবন্ধী ও তৃতীয় লিঙ্গ: ৫,২৫,০০০ টাকা</li>
+    <li>গেজেটভুক্ত যুদ্ধাহত মুক্তিযোদ্ধা ও জুলাই যোদ্ধা: ৫,৫০,০০০ টাকা</li>
+    <li>প্রতিবন্ধী সন্তানের জন্য একজন অভিভাবক প্রতি সন্তানে অতিরিক্ত ৫০,০০০ টাকা</li>
+  </ul>
+
+  <h2>হিসাবের নিয়ম</h2>
+  <ul>
+    <li>বেতন-আয়ের এক-তৃতীয়াংশ বা ৫,০০,০০০ টাকা, যেটি কম, করমুক্ত। বাকিটা করযোগ্য।</li>
+    <li>করযোগ্য আয় করমুক্ত সীমার বেশি হলে ন্যূনতম কর ৫,০০০ টাকা (প্রথমবার করদাতার জন্য ১,০০০ টাকা)।</li>
+    <li>বিনিয়োগ রিবেট হলো করযোগ্য আয়ের ৩%, যোগ্য বিনিয়োগের ১০% ও ৭,৫০,০০০ টাকার মধ্যে যেটি সবচেয়ে কম।</li>
+  </ul>
+  <p><strong>দ্রষ্টব্য:</strong> সর্বশেষ হালনাগাদ: ডিসেম্বর ২০২৬। এই ক্যালকুলেটর সাধারণ আবাসিক ব্যক্তি করদাতার স্ল্যাব হিসাব দেখায়। নিট সম্পদের সারচার্জ, চূড়ান্ত বা হ্রাসকৃত হারে করযোগ্য আয় এবং বিশেষ ছাড় এতে ধরা হয়নি। রিটার্ন দাখিলের আগে জাতীয় রাজস্ব বোর্ডের (NBR) সর্বশেষ নির্দেশনা বা কর পরামর্শকের সাথে মিলিয়ে নিন।</p>
+</Layout>
+
+<style is:global>
+  #tax label { display: flex; flex-direction: column; flex: 1; min-width: 220px; gap: 4px; font-size: .95rem; }
+  #tax label.chk { flex-direction: row; align-items: center; gap: 8px; margin-top: 4px; }
+  #tax label.chk input { flex: 0; min-width: 0; }
+  .result-box { margin-top: 16px; padding: 16px; border-radius: 10px; background: #eef7f2; font-size: 1.02rem; }
+  .tax-big { font-size: 1.7rem; font-weight: 700; color: #0b6e4f; }
+  .result-box table { margin: 8px 0; font-size: .95rem; }
+</style>
+
+<script>
+  import { incomeTax, salaryTaxable, THRESHOLDS } from '../lib/calc.js';
+  const $ = (id) => document.getElementById(id);
+  const n = (id) => Number($(id).value) || 0;
+  const money = (x) => Math.round(x).toLocaleString('bn-BD');
+  const pct = (r) => Math.round(r * 100).toLocaleString('bn-BD') + '%';
+
+  function calc() {
+    const out = $('out');
+    const salary = n('msal') * 12 + n('bonus');
+    const other = n('other');
+    if (salary + other <= 0) { out.textContent = 'মাসিক বেতন বা অন্য আয়ের পরিমাণ লিখুন।'; return; }
+
+    const s = salaryTaxable(salary);
+    const taxable = s.taxable + other;
+    const threshold = THRESHOLDS[$('cat').value] + 50000 * Math.floor(n('kids'));
+    const r = incomeTax(taxable, threshold, { investment: n('invest'), firstTime: $('first').checked });
+
+    let h = 'বার্ষিক বেতন-আয়: <strong>' + money(salary) + ' টাকা</strong><br>';
+    h += 'বেতনের করমুক্ত অংশ: <strong>' + money(s.exempt) + ' টাকা</strong><br>';
+    h += 'মোট করযোগ্য আয়: <strong>' + money(taxable) + ' টাকা</strong><br>';
+    h += 'আপনার করমুক্ত সীমা: <strong>' + money(threshold) + ' টাকা</strong><br>';
+
+    if (r.rows.length) {
+      h += '<table><thead><tr><th>আয়ের অংশ</th><th>হার</th><th>কর</th></tr></thead><tbody>';
+      r.rows.forEach((x) => { h += '<tr><td>' + money(x.part) + '</td><td>' + pct(x.rate) + '</td><td>' + money(x.tax) + '</td></tr>'; });
+      h += '</tbody></table>';
+      h += 'স্ল্যাব অনুযায়ী কর: <strong>' + money(r.slabTax) + ' টাকা</strong><br>';
+      if (r.rebate > 0) h += 'বিনিয়োগ রিবেট: <strong>− ' + money(r.rebate) + ' টাকা</strong><br>';
+      if (r.minApplied) h += 'ন্যূনতম কর প্রযোজ্য: <strong>' + money(r.minTax) + ' টাকা</strong><br>';
+      h += '<br>আপনার বার্ষিক আয়কর: <div class="tax-big">' + money(r.tax) + ' টাকা</div>';
+      h += 'মাসিক গড়: <strong>' + money(r.tax / 12) + ' টাকা</strong>';
+    } else {
+      h += '<br>আপনার করযোগ্য আয় করমুক্ত সীমার মধ্যে, তাই আয়কর: <div class="tax-big">০ টাকা</div>';
+    }
+
+    const paid = n('paid');
+    if (paid > 0) {
+      const diff = r.tax - paid;
+      h += '<br>' + (diff > 0 ? 'আরও পরিশোধ করতে হবে: <strong>' + money(diff) + ' টাকা</strong>' : 'ফেরতযোগ্য বা সমন্বয়যোগ্য: <strong>' + money(-diff) + ' টাকা</strong>');
+    }
+    out.innerHTML = h;
+  }
+
+  $('tax').addEventListener('input', calc);
+  $('tax').addEventListener('change', calc);
+  calc();
+</script>

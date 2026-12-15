@@ -17,9 +17,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
 <body>
   <header>
     <a href="/" class="logo">বাংলা টুলস</a>
-    <nav>
-      <a href="/jomir-ekok-converter/">জমির হিসাব</a> <a href="/zakat-calculator/" style="margin-left:14px">যাকাত</a> <a href="/emi-calculator/" style="margin-left:14px">ঋণ/EMI</a> <a href="/gold-converter/" style="margin-left:14px">সোনা</a> <a href="/age-calculator/" style="margin-left:14px">বয়স</a> <a href="/taka-kothay/" style="margin-left:14px">টাকা কথায়</a> <a href="/gpa-calculator/">GPA</a> <a href="/dps-fdr-calculator/">ডিপিএস/এফডিআর</a>
-    </nav>
+    <nav><a href="/#tools">সব টুল</a><a href="/income-tax-calculator/">আয়কর</a><a href="/electricity-bill-calculator/">বিদ্যুৎ বিল</a><a href="/jomir-ekok-converter/">জমি</a><a href="/zakat-calculator/">যাকাত</a></nav>
   </header>
   <main><slot /></main>
   <footer>

@@ -1,0 +1,77 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="ভ্যাট ক্যালকুলেটর: ১৫% ভ্যাট যোগ ও বিয়োগ হিসাব | বাংলা টুলস" description="মূল্যের সাথে ১৫% বা অন্য হারে ভ্যাট যোগ করুন, অথবা ভ্যাটসহ মূল্য থেকে ভ্যাটের পরিমাণ বের করুন। বাংলাদেশের সব প্রচলিত ভ্যাট হারসহ।">
+  <h1>ভ্যাট ক্যালকুলেটর</h1>
+  <p>ভ্যাট ছাড়া মূল্যের সাথে ভ্যাট যোগ করুন, অথবা ভ্যাটসহ মূল্য থেকে ভ্যাট আলাদা করুন।</p>
+
+  <div class="card" id="vat">
+    <div class="row">
+      <label>কী হিসাব করবেন?
+        <select id="mode">
+          <option value="add">ভ্যাট ছাড়া মূল্যে ভ্যাট যোগ করুন</option>
+          <option value="extract">ভ্যাটসহ মূল্য থেকে ভ্যাট বের করুন</option>
+        </select>
+      </label>
+      <label>মূল্য (টাকা)<input type="number" id="amt" value="1000" min="0" step="any" /></label>
+    </div>
+    <div class="row">
+      <label>ভ্যাটের হার
+        <select id="rate">
+          <option value="15">১৫% (সাধারণ হার)</option>
+          <option value="10">১০%</option>
+          <option value="7.5">৭.৫%</option>
+          <option value="5">৫%</option>
+          <option value="4.5">৪.৫%</option>
+          <option value="2.4">২.৪%</option>
+          <option value="2">২%</option>
+          <option value="1.5">১.৫%</option>
+          <option value="custom">অন্য হার</option>
+        </select>
+      </label>
+      <label id="customWrap" style="display:none">নিজের হার (%)<input type="number" id="custom" min="0" step="any" /></label>
+    </div>
+    <div id="out" class="result-box"></div>
+  </div>
+
+  <h2>ভ্যাটের সূত্র</h2>
+  <ul>
+    <li><strong>ভ্যাট যোগ করলে:</strong> ভ্যাট = মূল্য × হার ÷ ১০০, মোট = মূল্য + ভ্যাট।</li>
+    <li><strong>ভ্যাটসহ মূল্য থেকে বের করলে:</strong> ভ্যাট = মোট মূল্য × হার ÷ (১০০ + হার)। যেমন ১১৫ টাকার মধ্যে ১৫% ভ্যাট ১৫ টাকা।</li>
+  </ul>
+  <p>বাংলাদেশে ভ্যাটের সাধারণ হার ১৫%। কিছু নির্দিষ্ট পণ্য ও সেবায় হ্রাসকৃত হার (৫%, ৭.৫%, ১০% ইত্যাদি) আছে। কোন পণ্য বা সেবায় কত হার, তা নির্ভর করে পণ্যের ধরনের ওপর। বিক্রেতার মূসক চালান (মুশক) দেখে নিশ্চিত হয়ে নিন।</p>
+  <p><strong>দ্রষ্টব্য:</strong> সর্বশেষ হালনাগাদ: ডিসেম্বর ২০২৬। ব্যবসায়িক হিসাব বা রিটার্নের জন্য জাতীয় রাজস্ব বোর্ডের (NBR) সর্বশেষ নির্দেশনা বা ভ্যাট পরামর্শকের সাথে মিলিয়ে নিন।</p>
+</Layout>
+
+<style is:global>
+  #vat label { display: flex; flex-direction: column; flex: 1; min-width: 220px; gap: 4px; font-size: .95rem; }
+  .result-box { margin-top: 16px; padding: 16px; border-radius: 10px; background: #eef7f2; font-size: 1.05rem; }
+  .vat-big { font-size: 1.6rem; font-weight: 700; color: #0b6e4f; }
+</style>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const money = (x) => x.toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function calc() {
+    const out = $('out');
+    const amt = Number($('amt').value) || 0;
+    const sel = $('rate').value;
+    $('customWrap').style.display = sel === 'custom' ? 'flex' : 'none';
+    const rate = sel === 'custom' ? (Number($('custom').value) || 0) : Number(sel);
+    if (amt <= 0) { out.textContent = 'মূল্য লিখুন।'; return; }
+    const rl = rate.toLocaleString('bn-BD');
+
+    if ($('mode').value === 'add') {
+      const vat = amt * rate / 100;
+      out.innerHTML = 'ভ্যাট ছাড়া মূল্য: <strong>' + money(amt) + ' টাকা</strong><br>ভ্যাট (' + rl + '%): <strong>' + money(vat) + ' টাকা</strong><br>ভ্যাটসহ মোট: <div class="vat-big">' + money(amt + vat) + ' টাকা</div>';
+    } else {
+      const vat = amt * rate / (100 + rate);
+      out.innerHTML = 'ভ্যাটসহ মূল্য: <strong>' + money(amt) + ' টাকা</strong><br>এর মধ্যে ভ্যাট (' + rl + '%): <div class="vat-big">' + money(vat) + ' টাকা</div>ভ্যাট ছাড়া মূল্য: <strong>' + money(amt - vat) + ' টাকা</strong>';
+    }
+  }
+
+  $('vat').addEventListener('input', calc);
+  $('vat').addEventListener('change', calc);
+  calc();
+</script>
