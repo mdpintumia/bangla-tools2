@@ -1,0 +1,69 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { elecBill } from '../../lib/calc.js';
+
+export function getStaticPaths() {
+  const units = [30, 40, 50, 60, 70, 75, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 220, 240, 250, 260, 280, 300, 320, 350, 400, 450, 500, 600, 700, 800, 1000];
+  return units.map((u) => ({ params: { slug: `${u}-unit` }, props: { u, units } }));
+}
+
+const { u, units } = Astro.props;
+const fmt = (x) => x.toLocaleString('bn-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const int = (x) => x.toLocaleString('bn-BD', { maximumFractionDigits: 0 });
+const b = elecBill(u, 1);
+const loads = [1, 2, 3, 4, 5].map((l) => ({ l, total: elecBill(u, l).total }));
+const idx = units.indexOf(u);
+const near = units.filter((_, j) => Math.abs(j - idx) <= 4 && j !== idx);
+---
+<Layout
+  title={`${int(u)} ইউনিট বিদ্যুৎ বিল কত? (২০২৬ রেট) | বাংলা টুলস`}
+  description={`আবাসিক গ্রাহকের ${int(u)} ইউনিট বিদ্যুতের বিল ১ কিলোওয়াট লোডে প্রায় ${fmt(b.total)} টাকা। স্তর অনুযায়ী হিসাব, ডিমান্ড চার্জ ও ৫% ভ্যাটসহ।`}
+>
+  <h1>{int(u)} ইউনিট বিদ্যুৎ বিল কত?</h1>
+
+  <div class="card">
+    <p style="margin:0 0 6px">আবাসিক গ্রাহকের মাসে {int(u)} ইউনিট ব্যবহারে, ১ কিলোওয়াট অনুমোদিত লোডে বিল:</p>
+    <p style="font-size:1.6rem;font-weight:700;color:#0b6e4f;margin:0">প্রায় {fmt(b.total)} টাকা</p>
+    <p style="margin:6px 0 0;font-size:.95rem;color:#4a5550">ইউনিটপ্রতি গড় {fmt(b.total / u)} টাকা (ডিমান্ড চার্জ ও ভ্যাটসহ, মিটার ভাড়া ছাড়া)</p>
+  </div>
+
+  <h2>ধাপে ধাপে হিসাব</h2>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>ইউনিট</th><th>সংখ্যা</th><th>রেট (টাকা)</th><th>টাকা</th></tr></thead>
+      <tbody>
+        {b.rows.map((r) => (
+          <tr><td>{int(r.from)}–{int(r.to)}{r.lifeline ? ' (লাইফলাইন)' : ''}</td><td>{int(r.units)}</td><td>{fmt(r.rate)}</td><td>{fmt(r.amount)}</td></tr>
+        ))}
+        <tr><td colspan="3">বিদ্যুতের মূল্য</td><td>{fmt(b.energy)}</td></tr>
+        <tr><td colspan="3">ডিমান্ড চার্জ (১ কিলোওয়াট × ৪২)</td><td>{fmt(b.demand)}</td></tr>
+        <tr><td colspan="3">ভ্যাট ৫%</td><td>{fmt(b.vat)}</td></tr>
+        <tr><td colspan="3"><strong>মোট বিল</strong></td><td><strong>{fmt(b.total)}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  {u <= 50 && <p>মাসে মোট ৫০ ইউনিট বা তার কম ব্যবহার করলে সব ইউনিটে লাইফলাইন রেট (৪.৬৩ টাকা) প্রযোজ্য। ৫১ ইউনিট হলেই সব ইউনিট স্তর অনুযায়ী হিসাব হয়, তাই বিল হঠাৎ কিছুটা বেড়ে যায়।</p>}
+
+  <h2>লোড অনুযায়ী বিল</h2>
+  <p>ডিমান্ড চার্জ নির্ভর করে আপনার অনুমোদিত লোডের ওপর, যা বিলে লেখা থাকে। একই {int(u)} ইউনিটে লোডভেদে বিল:</p>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>অনুমোদিত লোড</th><th>মোট বিল (টাকা)</th></tr></thead>
+      <tbody>
+        {loads.map((x) => <tr><td>{int(x.l)} কিলোওয়াট</td><td>{fmt(x.total)}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>বিল কীভাবে হিসাব হয়</h2>
+  <p>বিদ্যুতের রেট স্তরে স্তরে বাড়ে। প্রতিটি রেট শুধু সেই স্তরের ইউনিটের ওপর প্রযোজ্য। এর সাথে লোড অনুযায়ী ডিমান্ড চার্জ (প্রতি কিলোওয়াটে ৪২ টাকা) যোগ হয় এবং বিদ্যুতের মূল্য ও ডিমান্ড চার্জের যোগফলের ওপর ৫% ভ্যাট বসে।</p>
+  <p>নিজের ইউনিট ও লোড দিয়ে হিসাব করতে <a href="/electricity-bill-calculator/">বিদ্যুৎ বিল ক্যালকুলেটর</a> ব্যবহার করুন।</p>
+
+  <h2>কাছাকাছি ইউনিটের বিল</h2>
+  <ul>
+    {near.map((n) => <li><a href={`/bidyut-bill/${n}-unit/`}>{int(n)} ইউনিট বিদ্যুৎ বিল কত?</a></li>)}
+  </ul>
+
+  <p><strong>দ্রষ্টব্য:</strong> সর্বশেষ হালনাগাদ: ডিসেম্বর ২০২৬। জুন ২০২৬ থেকে কার্যকর আবাসিক ট্যারিফ ধরা হয়েছে। মিটার ভাড়া, বকেয়া, বিলম্ব ফি এবং প্রিপেইড বা সময়মতো পরিশোধের রিবেট ধরা হয়নি, তাই আপনার আসল বিলের সাথে সামান্য পার্থক্য হতে পারে। নিশ্চিত হতে নিজের বিতরণ কোম্পানির বিল দেখুন।</p>
+</Layout>
